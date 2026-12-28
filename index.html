@@ -21,7 +21,7 @@ input,select,textarea{display:block;width:100%;margin-top:8px;background:#f8fafc
 input:focus,select:focus,textarea:focus{outline:3px solid #bfdbfe;border-color:var(--blue);background:#fff}
 button{font:600 14px Inter,system-ui,sans-serif;cursor:pointer;background:var(--blue);color:#fff;border:0;border-radius:8px;padding:11px 18px}
 nav button{background:#ffffff1a;border:1px solid #ffffff33;padding:8px 14px}#new{background:#fff;color:var(--blue);border:1px solid var(--blue);margin-bottom:4px}
-#save{width:100%;padding:14px;margin-top:8px}#login{margin-bottom:16px}
+#save{width:100%;padding:14px;margin-top:8px}#copyResult{margin-top:10px}#login{margin-bottom:16px}
 #review{border:2px solid var(--blue);margin-top:20px}#review h2:first-child{margin-top:0}
 footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
 #msg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--navy);color:#fff;border-radius:10px;padding:10px 18px;width:max-content;max-width:92vw}#msg:empty{display:none}
@@ -79,7 +79,7 @@ progress{appearance:none;-webkit-appearance:none;height:15px;border:1px solid #b
 <div class="c"><label>16. What could you contribute to BYTS beyond your in-game performance?<textarea name="q16" rows="3"></textarea></label></div>
 <div class="c"><label>17. Do you have any questions for the BYTS interviewer or management?<textarea name="q17" rows="3"></textarea></label></div>
 <div class="c"><label>Notes<textarea name="notes" rows="3"></textarea></label></div>
-<fieldset id="review" class="c" hidden disabled><h2>CEO / Vice President review</h2><h2>Score</h2><div class="c"><label>Communication and clarity<select class="s" name="s1"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Teamwork and conflict handling<select class="s" name="s2"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Coachability and competitive mindset<select class="s" name="s3"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Professionalism and representation<select class="s" name="s4"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Commitment and reliability<select class="s" name="s5"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Motivation and fit with BYTS<select class="s" name="s6"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><b>Total: <span id="total">0</span> / 30</b></div><label>Decision<select name="decision"><option value="">Not decided</option><option>Approved for Tryout</option><option>Pending</option><option>On hold</option><option>Rejected</option></select></label><label>Reason<textarea name="reason" rows="3"></textarea></label></fieldset>
+<fieldset id="review" class="c" hidden disabled><h2>CEO / Vice President review</h2><h2>Score</h2><div class="c"><label>Communication and clarity<select class="s" name="s1"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Teamwork and conflict handling<select class="s" name="s2"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Coachability and competitive mindset<select class="s" name="s3"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Professionalism and representation<select class="s" name="s4"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Commitment and reliability<select class="s" name="s5"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Motivation and fit with BYTS<select class="s" name="s6"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><b>Total: <span id="total">0</span> / 30</b></div><label>Decision<select name="decision"><option value="">Not decided</option><option>Approved for Tryout</option><option>Pending</option><option>On hold</option><option>Rejected</option></select></label><label>Reason<textarea name="reason" rows="3"></textarea></label><button type="button" id="copyResult">Copy Discord result</button></fieldset>
 </div>
 <button id="save">Save interview</button></form>
 </div></div></main><footer>Bytestorm Esports · Internal recruitment · A Bytestorm Technologies organization</footer></div><p id="msg" role="status"></p><div id="taskbar"><span class="orb" aria-hidden="true"></span><span class="task">BYTS Interview Portal</span><button type="button" id="music" class="task" aria-pressed="false">♪ Music: off</button><time id="clock"></time></div>
@@ -123,6 +123,32 @@ $('out').onclick=()=>signOut(auth);
 $('new').onclick=()=>{if(confirm('Start a new interview? Unsaved changes are lost.'))fresh()};
 $('list').onchange=e=>{id=e.target.value||null;fill(docs[id]||{});$('save').hidden=false;say('')};
 f.oninput=()=>{sum();$('save').hidden=false};
+$('copyResult').onclick=async()=>{
+ if(!boss)return;
+ const d=Object.fromEntries(new FormData(f));
+ const applicant=(d.applicant||'Applicant').trim();
+ const decision=(d.decision||'Not decided').trim();
+ const rejected=decision==='Rejected';
+ const statusText=rejected?'REJECTED':decision==='Not decided'?'NOT DECIDED':'NOT REJECTED';
+ const total=sum();
+ const reason=(d.reason||'').trim();
+ const lines=[
+  '**Bytestorm Esports — Interview Result**',
+  `**Applicant:** ${applicant}`,
+  `**Status:** ${statusText} (${decision})`,
+  `**Score:** ${total} / 30`
+ ];
+ if(reason)lines.push(`**Reason:** ${reason}`);
+ const text=lines.join('\n');
+ try{
+  if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(text);
+  else{
+   const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();
+   document.execCommand('copy');ta.remove();
+  }
+  say(`Copied result (${statusText}, ${total}/30).`);
+ }catch(e){say('Copy failed: '+(e.message||e))}
+};
 f.onsubmit=async e=>{e.preventDefault();$('save').disabled=true;say('Saving…');
  const d=Object.fromEntries(new FormData(f));d.updated=serverTimestamp();
  try{if(id)await updateDoc(doc(db,'interviews',id),d);else{const r=await addDoc(collection(db,'interviews'),{...d,by:auth.currentUser?.uid||'guest'});if(boss)id=r.id}
@@ -136,15 +162,16 @@ const upd=()=>{const n=q.filter(e=>e.value.trim()).length;document.getElementByI
 f.addEventListener('input',upd);f.addEventListener('reset',()=>setTimeout(upd))})();
 </script><script>
 (function(){const t=()=>document.getElementById('clock').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});t();setInterval(t,10000)})();
-</script><script>
+</script><audio id="bgm" src="https://raw.githubusercontent.com/epicactsuperplayer/BYTS-RECRUIMENT-Portal/main/FGSong.mp3" loop preload="none"></audio><script>
 (function(){
-// Original ambient loop generated in the browser; no audio file
-const btn=document.getElementById('music'),chords=[[55,62,66,71],[52,59,66,68],[57,61,64,71],[50,57,64,66]];let ac,timer,out,step=0;
-const hz=n=>440*Math.pow(2,(n-69)/12);
-function tone(n,t,len,vol,type){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=hz(n);
-g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(1,len/3));g.gain.linearRampToValueAtTime(0,t+len);o.connect(g).connect(out);o.start(t);o.stop(t+len)}
-function bar(){const c=chords[step++%4],t=ac.currentTime+.05;c.forEach(n=>tone(n,t,4.6,.035,'sine'));[2,0,3,1,2,3].forEach((k,i)=>tone(c[k]+12,t+i*.66,1.1,.03,'triangle'))}
-btn.onclick=()=>{const on=btn.getAttribute('aria-pressed')!=='true';btn.setAttribute('aria-pressed',on);btn.textContent='♪ Music: '+(on?'on':'off');
-if(on){ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.connect(ac.destination);bar();timer=setInterval(bar,4000)}else{clearInterval(timer);ac.close()}};
+const btn=document.getElementById('music'),audio=document.getElementById('bgm');
+audio.volume=.35;
+btn.onclick=async()=>{
+ const on=btn.getAttribute('aria-pressed')!=='true';
+ if(on){
+  try{await audio.play();btn.setAttribute('aria-pressed','true');btn.textContent='♪ Music: on';document.getElementById('msg').textContent=''}
+  catch(e){document.getElementById('msg').textContent='Could not play FGSong.mp3: '+(e.message||e)}
+ }else{audio.pause();btn.setAttribute('aria-pressed','false');btn.textContent='♪ Music: off'}
+};
 })();
 </script></body></html>
